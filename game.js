@@ -90,7 +90,7 @@ scene.add(sun);
   const c = document.createElement('canvas'); c.width = c.height = 512;
   const x = c.getContext('2d');
   const g = x.createRadialGradient(256,256,20,256,256,256);
-  g.addColorStop(0,'#39437400'.slice(0,7)); g.addColorStop(.7,'#2b3460'); g.addColorStop(1,'#20284e');
+  g.addColorStop(0,'#394374'); g.addColorStop(.7,'#2b3460'); g.addColorStop(1,'#20284e');
   x.fillStyle = g; x.fillRect(0,0,512,512);
   x.strokeStyle = 'rgba(140,160,255,0.10)'; x.lineWidth = 2;
   for (let r=40; r<256; r+=36){ x.beginPath(); x.arc(256,256,r,0,Math.PI*2); x.stroke(); }
