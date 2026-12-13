@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>الساحة - شوتر جماعي 3D</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#0b0e1a; font-family:'Segoe UI',Tahoma,Arial,sans-serif; touch-action:none; -webkit-user-select:none; user-select:none; }
+  #game { display:block; position:absolute; inset:0; }
+  .overlay {
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at center, rgba(20,26,54,.88) 0%, rgba(6,8,18,.96) 100%);
+    z-index:20; text-align:center; color:#e8ecff; padding:20px; overflow-y:auto;
+  }
+  .hidden { display:none !important; }
+  h1 { font-size:clamp(36px,8vw,64px); font-weight:900;
+       background:linear-gradient(90deg,#7dd3fc,#a78bfa,#f472b6); -webkit-background-clip:text; background-clip:text; color:transparent;
+       margin-bottom:4px; }
+  .sub { color:#9aa5d0; font-size:clamp(13px,2.8vw,17px); margin-bottom:18px; }
+  .section-label { color:#8b96c4; font-size:clamp(13px,2.6vw,15px); margin:14px 0 8px; font-weight:700; }
+  .cards { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .card {
+    width:clamp(120px,22vw,150px); padding:14px 8px; border-radius:16px; cursor:pointer;
+    background:rgba(255,255,255,.05); border:2px solid rgba(255,255,255,.1);
+    transition:transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .card:hover { transform:translateY(-3px); }
+  .card.sel { border-color:var(--c,#7dd3fc); box-shadow:0 0 24px var(--glow,rgba(125,211,252,.35)); background:rgba(255,255,255,.09); }
+  .card .emoji { font-size:clamp(30px,7vw,42px); }
+  .card .name { font-weight:800; font-size:clamp(14px,3vw,17px); margin-top:6px; color:#eef1ff; }
+  .card .desc { font-size:clamp(11px,2.4vw,12.5px); color:#93a; color:#93a0cc; margin-top:2px; }
+  .btn {
+    font-family:inherit; font-size:clamp(17px,4vw,22px); font-weight:800; color:#081020;
+    background:linear-gradient(135deg,#7dd3fc,#a78bfa); border:none; border-radius:14px;
+    padding:13px 46px; cursor:pointer; box-shadow:0 0 28px rgba(125,211,252,.4), inset 0 -3px 0 rgba(0,0,0,.18);
+    transition:transform .12s, box-shadow .12s; margin-top:22px;
+  }
+  .btn:hover { transform:scale(1.04); }
+  .btn:active { transform:scale(.97); }
+  .btn:disabled { opacity:.45; cursor:default; transform:none; }
+  #net-status { margin-top:14px; font-size:clamp(12px,2.6vw,14px); color:#8b96c4; }
+  #net-status.ok { color:#6ee7b7; }
+  #net-status.bad { color:#fca5a5; }
+  .credits { position:absolute; bottom:10px; left:0; right:0; text-align:center; color:#5b6690; font-size:11px; }
+  /* HUD */
+  #hud { position:absolute; inset:0; pointer-events:none; z-index:10; }
+  #topbar { position:absolute; top:10px; left:0; right:0; display:flex; justify-content:center; gap:26px; }
+  .pill { background:rgba(8,10,24,.55); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(6px);
+          border-radius:999px; padding:6px 18px; color:#e8ecff; font-weight:700; font-size:clamp(13px,3vw,16px); }
+  .pill b { color:#7dd3fc; }
+  #hp-wrap { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); width:min(340px,60vw); }
+  #hp-bar { height:14px; border-radius:999px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); overflow:hidden; }
+  #hp-fill { height:100%; width:100%; border-radius:999px; background:linear-gradient(90deg,#34d399,#6ee7b7); transition:width .18s; }
+  #crosshair { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:22px; height:22px; }
+  #crosshair::before,#crosshair::after { content:""; position:absolute; background:rgba(255,255,255,.9); box-shadow:0 0 6px rgba(125,211,252,.9); }
+  #crosshair::before { left:50%; top:0; width:2px; height:100%; transform:translateX(-50%); }
+  #crosshair::after { top:50%; left:0; height:2px; width:100%; transform:translateY(-50%); }
+  #crosshair.hit::before,#crosshair.hit::after { background:#f87171; }
+  #feed { position:absolute; top:56px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; gap:4px; align-items:center; }
+  .feed-item { color:#cbd5f5; font-size:clamp(12px,2.8vw,14px); background:rgba(8,10,24,.5); padding:4px 14px; border-radius:999px; }
+  #dmg-vignette { position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 120px rgba(239,68,68,0); transition:box-shadow .1s; }
+  #chat-box { position:absolute; bottom:52px; left:14px; width:min(320px,68vw); max-height:172px; overflow-y:auto;
+              display:flex; flex-direction:column; gap:3px; pointer-events:none; z-index:12; }
+  .chat-msg { background:rgba(8,10,24,.55); border-radius:10px; padding:4px 10px; color:#e8ecff;
+              font-size:clamp(12px,2.8vw,14px); width:fit-content; max-width:100%; word-break:break-word; }
+  .chat-msg b { margin-left:5px; }
+  #chat-input { position:absolute; bottom:14px; left:14px; width:min(320px,68vw); z-index:16;
+                background:rgba(8,10,24,.85); border:1px solid rgba(255,255,255,.25); border-radius:10px;
+                color:#fff; padding:8px 12px; font-family:inherit; font-size:15px; outline:none; }
+  #btn-chat { bottom:190px; right:44px; width:52px; height:52px; font-size:20px; }
+  #chat-hint { position:absolute; bottom:16px; left:16px; color:#5b6690; font-size:12px; z-index:11; }
+  body.touch #chat-hint { display:none; }
+  body.touch #chat-box { bottom:auto; top:64px; left:10px; max-height:120px; }
+  body.touch #chat-input { bottom:auto; top:190px; }
+  /* touch controls */
+  .tzone { position:absolute; z-index:15; display:none; }
+  body.touch .tzone { display:block; }
+  #joy { bottom:26px; left:22px; width:124px; height:124px; border-radius:50%; background:rgba(255,255,255,.07); border:1.5px solid rgba(255,255,255,.18); }
+  #joy-knob { position:absolute; left:50%; top:50%; width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,.28); border:1.5px solid rgba(255,255,255,.4); transform:translate(-50%,-50%); }
+  .tbtn { position:absolute; border-radius:50%; background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.25); color:#fff;
+          display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+  #btn-fire { bottom:34px; right:26px; width:86px; height:86px; font-size:16px; background:rgba(248,113,113,.25); border-color:rgba(248,113,113,.55); }
+  #btn-jump { bottom:138px; right:44px; width:62px; height:62px; }
+  #death-overlay { z-index:18; background:rgba(10,4,8,.55); }
+  #death-overlay .big { font-size:clamp(28px,7vw,46px); font-weight:900; color:#fca5a5; }
+  #death-overlay .cnt { font-size:clamp(16px,4vw,22px); color:#e8ecff; margin-top:8px; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div class="pill">قتل <b id="k">0</b></div>
+    <div class="pill">موت <b id="d">0</b></div>
+    <div class="pill">لاعبين <b id="pc">1</b></div>
+  </div>
+  <div id="feed"></div>
+  <div id="crosshair"></div>
+  <div id="hp-wrap"><div id="hp-bar"><div id="hp-fill"></div></div></div>
+  <div id="dmg-vignette"></div>
+  <div id="chat-box"></div>
+  <input id="chat-input" class="hidden" maxlength="120" placeholder="اكتب رسالتك... (Enter للإرسال)">
+  <div id="btn-chat" class="tzone tbtn">💬</div>
+  <div id="chat-hint">T أو Enter للشات</div>
+</div>
+
+<div id="joy" class="tzone"><div id="joy-knob"></div></div>
+<div id="btn-fire" class="tzone tbtn">نار</div>
+<div id="btn-jump" class="tzone tbtn">قفز</div>
+
+<div id="death-overlay" class="overlay hidden">
+  <div class="big">سقطت!</div>
+  <div class="cnt">الرجوع بعد <span id="respawn-cnt">3</span>...</div>
+</div>
+
+<div id="menu" class="overlay">
+  <h1>الساحة</h1>
+  <div class="sub">شوتر جماعي ثلاثي الأبعاد - العب مع أصدقائك في نفس الساحة</div>
+
+  <div class="section-label">اختر شخصيتك</div>
+  <div class="cards" id="char-cards"></div>
+
+  <div class="section-label">جهازك</div>
+  <div class="cards" id="dev-cards">
+    <div class="card" data-dev="mobile"><div class="emoji">📱</div><div class="name">جوال</div><div class="desc">عصا تحكم وأزرار</div></div>
+    <div class="card" data-dev="desktop"><div class="emoji">💻</div><div class="name">كمبيوتر</div><div class="desc">كيبورد وماوس</div></div>
+  </div>
+
+  <button class="btn" id="play-btn" disabled>دخول الساحة</button>
+  <div id="net-status">جاري الاتصال بالخادم...</div>
+  <div class="credits">مجسمات KayKit (CC0) · محرك three.js (MIT)</div>
+</div>
+
+<script src="vendor/supabase.min.js"></script>
+<script src="vendor/mqtt.min.js"></script>
+<script src="config.js"></script>
+<script src="net.js"></script>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js" } }
+</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
