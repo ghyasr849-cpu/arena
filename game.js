@@ -620,6 +620,14 @@ document.querySelectorAll('#dev-cards .card').forEach(el => {
 });
 function checkReady(){ document.getElementById('play-btn').disabled = !(myChar && myDevice && net); }
 
+/* URL params: ?auto=1&char=mage&device=desktop&name=نوف → auto-join without menu */
+const qp = new URLSearchParams(location.search);
+if (qp.get('auto')){
+  myChar = charById(qp.get('char') || 'mage');
+  myDevice = qp.get('device') === 'mobile' ? 'mobile' : 'desktop';
+  if (qp.get('name')) window.__myName = qp.get('name').slice(0,16);
+}
+
 const netStatus = document.getElementById('net-status');
 window.Net.connect((window.NETCFG||{}).room || 'sahat-arena-1', myId, onMsg, (st)=>{})
   .then(({ net:n, backend:b }) => {
@@ -627,6 +635,7 @@ window.Net.connect((window.NETCFG||{}).room || 'sahat-arena-1', myId, onMsg, (st
     netStatus.textContent = b === 'supabase' ? 'متصل ✅ عبر Supabase Realtime' : 'متصل ✅ عبر MQTT';
     netStatus.className = 'ok'; netStatus.id = 'net-status';
     checkReady();
+    if (qp.get('auto')) document.getElementById('play-btn').click();
   })
   .catch(e => {
     netStatus.textContent = 'تعذر الاتصال بالخادم - حدّث الصفحة';
@@ -636,7 +645,7 @@ window.Net.connect((window.NETCFG||{}).room || 'sahat-arena-1', myId, onMsg, (st
 
 document.getElementById('play-btn').onclick = async () => {
   if (!myChar || !myDevice || !net) return;
-  myName = myChar.name;
+  myName = window.__myName || myChar.name;
   audio();
   document.getElementById('menu').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
