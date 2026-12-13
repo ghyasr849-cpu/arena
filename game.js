@@ -651,6 +651,8 @@ document.getElementById('play-btn').onclick = async () => {
   document.getElementById('hud').classList.remove('hidden');
   if (myDevice === 'mobile') document.body.classList.add('touch');
   me = await makeFighter(myChar.id, myName);
+  const a0 = Math.random()*Math.PI*2, r0 = 16 + Math.random()*14;
+  pos.set(Math.cos(a0)*r0, 0, Math.sin(a0)*r0);
   scene.add(me.group);
   setAnim(me, ANIM.idle);
   started = true;
