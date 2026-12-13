@@ -622,6 +622,7 @@ function checkReady(){ document.getElementById('play-btn').disabled = !(myChar &
 
 /* URL params: ?auto=1&char=mage&device=desktop&name=نوف → auto-join without menu */
 const qp = new URLSearchParams(location.search);
+const FOLLOW = qp.get('follow') === '1';
 if (qp.get('auto')){
   myChar = charById(qp.get('char') || 'mage');
   myDevice = qp.get('device') === 'mobile' ? 'mobile' : 'desktop';
@@ -682,6 +683,24 @@ function tick(){
       sprint = keys['ShiftLeft'] || keys['ShiftRight'];
     } else {
       ix = joy.x; iz = joy.y;
+    }
+    if (FOLLOW && !dead){
+      let best = null, bd = 1e9;
+      remotes.forEach(r => { const d = r.targetPos.distanceTo(pos); if (d < bd){ bd = d; best = r; } });
+      if (best){
+        const dx = best.targetPos.x - pos.x, dz = best.targetPos.z - pos.z;
+        const d = Math.hypot(dx, dz);
+        const wantYaw = Math.atan2(dx, dz);
+        let dyw = wantYaw - yaw;
+        while (dyw > Math.PI) dyw -= 2*Math.PI;
+        while (dyw < -Math.PI) dyw += 2*Math.PI;
+        yaw += dyw * Math.min(1, dt*5);
+        if (d > 3.0){
+          const ux = dx/d, uz = dz/d;
+          const s = Math.sin(yaw), c = Math.cos(yaw);
+          iz = -(ux*s + uz*c); ix = -(ux*c - uz*s);
+        } else { ix = 0; iz = 0; }
+      } else { ix = 0; iz = 0; }
     }
     const moving = (ix || iz) && !dead;
     const sp = sprint ? SPRINT : WALK;
