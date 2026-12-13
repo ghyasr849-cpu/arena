@@ -34,7 +34,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.25;
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x0d1226, 40, 140);
@@ -76,8 +76,8 @@ addEventListener('resize', () => {
   scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0xbfd0ff, size:1.4, sizeAttenuation:false, fog:false, transparent:true, opacity:.8 })));
 }
 /* ---- lights ---- */
-scene.add(new THREE.HemisphereLight(0x8fa3ff, 0x1a1430, 0.55));
-const sun = new THREE.DirectionalLight(0xfff1d6, 1.6);
+scene.add(new THREE.HemisphereLight(0x8fa3ff, 0x2a2450, 1.15));
+const sun = new THREE.DirectionalLight(0xfff1d6, 1.9);
 sun.position.set(28, 42, 18);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -90,7 +90,7 @@ scene.add(sun);
   const c = document.createElement('canvas'); c.width = c.height = 512;
   const x = c.getContext('2d');
   const g = x.createRadialGradient(256,256,20,256,256,256);
-  g.addColorStop(0,'#232a4d'); g.addColorStop(.7,'#1a2040'); g.addColorStop(1,'#141a36');
+  g.addColorStop(0,'#39437400'.slice(0,7)); g.addColorStop(.7,'#2b3460'); g.addColorStop(1,'#20284e');
   x.fillStyle = g; x.fillRect(0,0,512,512);
   x.strokeStyle = 'rgba(140,160,255,0.10)'; x.lineWidth = 2;
   for (let r=40; r<256; r+=36){ x.beginPath(); x.arc(256,256,r,0,Math.PI*2); x.stroke(); }
@@ -708,7 +708,7 @@ function tick(){
       }
     }
     me.group.position.copy(pos);
-    me.group.rotation.y = yaw + Math.PI;
+    me.group.rotation.y = yaw;
     me.ring.rotation.z += dt*.8;
     me.mixer.update(dt);
 
@@ -740,7 +740,7 @@ function tick(){
   remotes.forEach(r => {
     if (!r.fighter) return;
     r.fighter.group.position.lerp(r.targetPos, .22);
-    let dy = r.targetRy + Math.PI - r.fighter.group.rotation.y;
+    let dy = r.targetRy - r.fighter.group.rotation.y;
     while (dy > Math.PI) dy -= Math.PI*2;
     while (dy < -Math.PI) dy += Math.PI*2;
     r.fighter.group.rotation.y += dy*.25;

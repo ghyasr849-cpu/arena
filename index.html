@@ -79,7 +79,8 @@
   #joy { bottom:26px; left:22px; width:124px; height:124px; border-radius:50%; background:rgba(255,255,255,.07); border:1.5px solid rgba(255,255,255,.18); }
   #joy-knob { position:absolute; left:50%; top:50%; width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,.28); border:1.5px solid rgba(255,255,255,.4); transform:translate(-50%,-50%); }
   .tbtn { position:absolute; border-radius:50%; background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.25); color:#fff;
-          display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+          display:none; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+  body.touch .tbtn { display:flex; }
   #btn-fire { bottom:34px; right:26px; width:86px; height:86px; font-size:16px; background:rgba(248,113,113,.25); border-color:rgba(248,113,113,.55); }
   #btn-jump { bottom:138px; right:44px; width:62px; height:62px; }
   #death-overlay { z-index:18; background:rgba(10,4,8,.55); }
