@@ -699,7 +699,18 @@ function tick(){
           const ux = dx/d, uz = dz/d;
           const s = Math.sin(yaw), c = Math.cos(yaw);
           iz = -(ux*s + uz*c); ix = -(ux*c - uz*s);
+          if (d > 8) sprint = true;
         } else { ix = 0; iz = 0; }
+        /* unstick: if barely moved in 4s while target is away, respawn near him */
+        if (!window.__fl) window.__fl = { lx: pos.x, lz: pos.z, t: now };
+        if (now - window.__fl.t > 4000){
+          const moved = Math.hypot(pos.x - window.__fl.lx, pos.z - window.__fl.lz);
+          if (moved < 1 && d > 4){
+            pos.set(best.targetPos.x - dx/d*2.5, 0, best.targetPos.z - dz/d*2.5);
+            vel.set(0,0,0);
+          }
+          window.__fl = { lx: pos.x, lz: pos.z, t: now };
+        }
       } else { ix = 0; iz = 0; }
     }
     const moving = (ix || iz) && !dead;
